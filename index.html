@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа №5 - Vue.js</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .task {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #3498db;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        input, button {
+            padding: 8px 12px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .user-list {
+            margin-top: 15px;
+        }
+        .user-item {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        .description {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f4fc;
+            border-radius: 4px;
+        }
+        .time-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .greeting {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        label {
+            display: inline-block;
+            width: 80px;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <h1>Лабораторная работа №5 - Vue.js</h1>
+
+    <!-- Задача 1: Привет, Vue! -->
+    <div class="task">
+        <h2>Задача 1: Привет, Vue!</h2>
+        <p>Привет, {{ name }}!</p>
+        <input v-model="name" placeholder="Введите ваше имя">
+    </div>
+
+    <!-- Задача 2: Реактивный счётчик -->
+    <div class="task">
+        <h2>Задача 2: Реактивный счётчик</h2>
+        <p>Счётчик: {{ counter }}</p>
+        <button @click="incrementCounter">Увеличить</button>
+    </div>
+
+    <!-- Задача 3: Условный рендеринг -->
+    <div class="task">
+        <h2>Задача 3: Условный рендеринг</h2>
+        <button @click="toggleDescription">
+            {{ showDescription ? 'Скрыть' : 'Показать' }} описание
+        </button>
+        <div v-if="showDescription" class="description">
+            <p>Это описание, которое можно показывать или скрывать с помощью кнопки.</p>
+            <p>В этом задании используется директива v-if для условного рендеринга.</p>
+        </div>
+    </div>
+
+    <!-- Задача 4: Список элементов -->
+    <div class="task">
+        <h2>Задача 4: Список элементов</h2>
+        <div class="user-list">
+            <div v-for="(user, index) in users" :key="user.id" class="user-item">
+                {{ index + 1 }}. {{ user.name }} ({{ user.age }} лет)
+            </div>
+        </div>
+    </div>
+
+    <!-- Задача 5: Мини-форма -->
+    <div class="task">
+        <h2>Задача 5: Мини-форма</h2>
+        <form @submit.prevent="addUser">
+            <div class="form-group">
+                <label for="userName">Имя:</label>
+                <input id="userName" v-model="newUser.name" placeholder="Введите имя" required>
+            </div>
+            <div class="form-group">
+                <label for="userAge">Возраст:</label>
+                <input id="userAge" type="number" v-model.number="newUser.age" placeholder="Введите возраст" required>
+            </div>
+            <button type="submit">Добавить</button>
+        </form>
+        <div class="user-list">
+            <div v-for="(user, index) in addedUsers" :key="user.id" class="user-item">
+                {{ index + 1 }}. {{ user.name }} ({{ user.age }} лет)
+            </div>
+        </div>
+    </div>
+
+    <!-- Задача 6: Вычисляемые свойства -->
+    <div class="task">
+        <h2>Задача 6: Вычисляемые свойства</h2>
+        <input type="number" v-model.number="number" placeholder="Введите число">
+        <div v-if="number">
+            <p>Число: {{ number }}</p>
+            <p>Квадрат: {{ squared }}</p>
+            <p>Куб: {{ cubed }}</p>
+        </div>
+    </div>
+
+    <!-- Задача 7: Watch и жизненный цикл -->
+    <div class="task">
+        <h2>Задача 7: Watch и жизненный цикл</h2>
+        <div class="time-display">Текущее время: {{ currentTime }}</div>
+        <div class="greeting">{{ greeting }}</div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, computed, watch, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            // Задача 1: Привет, Vue!
+            const name = ref('Пользователь');
+
+            // Задача 2: Реактивный счётчик
+            const counter = ref(0);
+            const incrementCounter = () => {
+                counter.value++;
+            };
+
+            // Задача 3: Условный рендеринг
+            const showDescription = ref(false);
+            const toggleDescription = () => {
+                showDescription.value = !showDescription.value;
+            };
+
+            // Задача 4: Список элементов
+            const users = ref([
+                { id: 1, name: 'Анна', age: 25 },
+                { id: 2, name: 'Иван', age: 30 },
+                { id: 3, name: 'Мария', age: 28 },
+                { id: 4, name: 'Петр', age: 35 }
+            ]);
+
+            // Задача 5: Мини-форма
+            const newUser = ref({
+                name: '',
+                age: null
+            });
+            const addedUsers = ref([]);
+            let nextId = 1;
+
+            const addUser = () => {
+                if (newUser.value.name && newUser.value.age) {
+                    addedUsers.value.push({
+                        id: nextId++,
+                        name: newUser.value.name,
+                        age: newUser.value.age
+                    });
+                    // Очистка формы
+                    newUser.value.name = '';
+                    newUser.value.age = null;
+                }
+            };
+
+            // Задача 6: Вычисляемые свойства
+            const number = ref(null);
+            const squared = computed(() => {
+                return number.value ? number.value ** 2 : null;
+            });
+            const cubed = computed(() => {
+                return number.value ? number.value ** 3 : null;
+            });
+
+            // Задача 7: Watch и жизненный цикл
+            const currentTime = ref('');
+            const greeting = ref('');
+
+            const updateTime = () => {
+                const now = new Date();
+                currentTime.value = now.toLocaleTimeString();
+
+                const hour = now.getHours();
+                if (hour >= 5 && hour < 12) {
+                    greeting.value = 'Доброе утро!';
+                } else if (hour >= 12 && hour < 18) {
+                    greeting.value = 'Добрый день!';
+                } else {
+                    greeting.value = 'Добрый вечер!';
+                }
+            };
+
+            onMounted(() => {
+                // Обновляем время сразу после монтирования
+                updateTime();
+
+                // Запускаем таймер для обновления времени каждую секунду
+                setInterval(updateTime, 1000);
+            });
+
+            // Следим за изменением времени
+            watch(currentTime, (newTime) => {
+                console.log(`Время обновлено: ${newTime}`);
+            });
+
+            return {
+                // Задача 1
+                name,
+
+                // Задача 2
+                counter,
+                incrementCounter,
+
+                // Задача 3
+                showDescription,
+                toggleDescription,
+
+                // Задача 4
+                users,
+
+                // Задача 5
+                newUser,
+                addedUsers,
+                addUser,
+
+                // Задача 6
+                number,
+                squared,
+                cubed,
+
+                // Задача 7
+                currentTime,
+                greeting
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
